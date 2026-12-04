@@ -225,6 +225,12 @@ fn environment(lang: Lang) -> &'static [&'static str] {
             "Environment.GetFolderPath",
             "Directory.GetCurrentDirectory(",
             "Path.GetTempPath(",
+            "Environment.ProcessId",
+            "Environment.ProcessorCount",
+            "Environment.OSVersion",
+            "Environment.UserDomainName",
+            "Environment.GetCommandLineArgs",
+            "AppContext.BaseDirectory",
         ],
         Lang::Powershell => &["$env:", "[environment]::", "get-location", "$pwd", "$home"],
         Lang::Swift => &[
@@ -232,8 +238,11 @@ fn environment(lang: Lang) -> &'static [&'static str] {
             "FileManager.default.currentDirectoryPath",
             // In full: a name after `.` is skipped, so `homeDirectoryForCurrentUser` alone never matches.
             "FileManager.default.homeDirectoryForCurrentUser",
+            "FileManager.default.temporaryDirectory",
             "NSHomeDirectory(",
             "NSTemporaryDirectory(",
+            "NSUserName(",
+            "NSFullUserName(",
             "getenv(",
         ],
         Lang::C => &[
@@ -1742,6 +1751,14 @@ mod tests {
                 Lang::Java,
                 "String f(String x){ return System.getenv(\"HOME\") + x; }",
             ),
+            (
+                Lang::Csharp,
+                "public static int F(int x) => Environment.ProcessorCount * x;",
+            ),
+            (
+                Lang::Csharp,
+                "public static string F(string x) => Path.Combine(AppContext.BaseDirectory, x);",
+            ),
             (Lang::Ruby, "def self.f(x)\n  ENV.fetch('HOME') + x\nend"),
             (Lang::Ruby, "def self.f(x)\n  File.join(Dir.tmpdir, x)\nend"),
             (Lang::Ruby, "def self.f(x)\n  Socket.gethostname + x\nend"),
@@ -1751,6 +1768,18 @@ mod tests {
                 "function f($x) { return sys_get_temp_dir() . $x; }",
             ),
             (Lang::Php, "function f($x) { return getmypid() . $x; }"),
+            (
+                Lang::Swift,
+                "public func f(_ x: String) -> String {\n    return FileManager.default.temporaryDirectory.path + x\n}",
+            ),
+            (
+                Lang::Swift,
+                "public func f(_ x: String) -> String {\n    return NSUserName() + x\n}",
+            ),
+            (
+                Lang::Swift,
+                "public func f(_ x: String) -> String {\n    return NSFullUserName() + x\n}",
+            ),
             (Lang::Powershell, "function F { param($X) $env:HOME + $X }"),
             (
                 Lang::C,

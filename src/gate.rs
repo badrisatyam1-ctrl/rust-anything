@@ -94,9 +94,9 @@ fn fix_for(check: &Check, crate_dir: &Path) -> Option<String> {
         }
         "cargo test" => format!("cargo test {manifest}"),
         "unsafe" => "add a `// SAFETY:` comment above each listed `unsafe`, or remove it".into(),
-        "ported" => {
-            format!("port the functions still stubbed in {c}/src/port.rs, then `rust-anything gate {c}` again")
-        }
+        "ported" => format!(
+            "port the functions still stubbed in {c}/src/port.rs, then `rust-anything gate {q}` again"
+        ),
         "size" => "use the crates `rust-anything analyze` lists and fold repeated code".into(),
         "literals" => "compute these values the way the original does; a constant the original \
                        takes from a library can stay with a `// recorded-literal: <reason>` \
@@ -3414,7 +3414,12 @@ mod tests {
             fix_for(&check("behavior", "no recorded cases: run"), dir).as_deref(),
             Some("rust-anything record port")
         );
-        assert!(fix_for(&check("ported", "stub"), dir).is_some_and(|f| f.contains("gate port")));
+        assert_eq!(
+            fix_for(&check("ported", "stub"), dir).as_deref(),
+            Some(
+                "port the functions still stubbed in port/src/port.rs, then `rust-anything gate port` again"
+            )
+        );
         assert!(fix_for(&check("fmt", ""), dir).is_some_and(|f| f.starts_with("cargo fmt")));
         assert!(
             fix_for(
