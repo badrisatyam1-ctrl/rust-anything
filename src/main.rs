@@ -2069,10 +2069,11 @@ fn run() -> Result<ExitCode> {
                     let d = harness::diff(&diff_opts)?;
                     if d.failed > 0 || d.batches.iter().any(|b| !b.ok()) || !d.missing.is_empty() {
                         anyhow::bail!(
-                            "{}/{} recorded cases match{}; switch it on once they all do (`rust-anything diff` shows them), or pass --partial / --only / --force",
+                            "{}/{} recorded cases match{}; switch it on once they all do (`rust-anything diff {}` shows them), or pass --partial / --only / --force",
                             d.passed,
                             d.total,
-                            rust_anything::batch_check::failure_summary_suffix(&d.batches)
+                            rust_anything::batch_check::failure_summary_suffix(&d.batches),
+                            crate_dir.display()
                         );
                     }
                     rust_anything::enable::guard_cases(
