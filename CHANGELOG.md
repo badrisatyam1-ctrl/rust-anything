@@ -17,6 +17,10 @@
   (`` `rust-anything diff <crate>` shows them ``), and `gate`'s fix for a failed `ported` check
   names the crate's `src/port.rs` and `rust-anything gate <crate>`. Before, both left the crate
   out, so the command failed when run from the repository root (#1485, #1487 by @badrisatyam1-ctrl).
+- Python bridge: a function named `error`, `port`, `native_module` or `unpickled_error`, or two
+  named `area` and `area_inner`, gives a PyO3 crate that builds. Each `#[pyfunction]` wrapper and
+  method is written as `<name>_py` in Rust, so it no longer clashes with the crate's own items;
+  Python still calls `shapes.error(3)`, through the unchanged `#[pyo3(name = "error")]` (#1482).
 - `analyze` maps `laravel/framework` to Laravel Rust (`laravel-rust`, beta), with fit `partial`.
   Units that import `Illuminate\...` are no longer Blocked with "`laravel/framework` has no Rust
   equivalent". `analyze --whole-app` on an app whose `composer.json` requires `laravel/framework`
