@@ -690,7 +690,9 @@ pub fn lib_rs(m: &Manifest, api: &PortApi, modules: &Modules) -> String {
             .iter()
             .map(|(n, t)| format!("{n}: {}", binding_type(t)))
             .collect();
-        let inner = format!("{}_inner", f.rust_name.trim_start_matches("r#"));
+        let base_name = f.rust_name.trim_start_matches("r#");
+        let inner = format!("{}_inner", base_name);
+        let wrapper = format!("{}_py", base_name);
         let args: Vec<&str> = f.params.iter().map(|(n, _)| n.as_str()).collect();
         let _ = writeln!(
             out,
@@ -714,15 +716,14 @@ pub fn lib_rs(m: &Manifest, api: &PortApi, modules: &Modules) -> String {
         };
         let _ = writeln!(
             out,
-            "fn {}({py_param}{}) -> PyResult<{}> {{",
-            f.rust_name,
+            "fn {wrapper}({py_param}{}) -> PyResult<{}> {{",
             py_params(m, f, params_of(m, f, None)).join(", "),
             py_ret(f)
         );
         let _ = writeln!(out, "    {inner}({}){}\n}}", args.join(", "), py_out(f));
         registrations.push(format!(
             "    m.add_function(wrap_pyfunction!(crate::{}, m)?)?;",
-            f.rust_name
+            wrapper
         ));
     }
     for c in &api.classes {
@@ -802,9 +803,10 @@ pub fn lib_rs(m: &Manifest, api: &PortApi, modules: &Modules) -> String {
             } else {
                 sig
             };
+            let method_wrapper = format!("{}_py", method.rust_name.trim_start_matches("r#"));
             let _ = writeln!(
                 out,
-                "\n    #[pyo3(name = \"{}\", signature = ({}))]\n    fn {}({sig}) -> PyResult<{}> {{\n        \
+                "\n    #[pyo3(name = \"{}\", signature = ({}))]\n    fn {method_wrapper}({sig}) -> PyResult<{}> {{\n        \
                  {snake}_{}_inner({}){}\n    }}",
                 method.js_name,
                 signature(method, params_of(m, method, Some(js))),
@@ -2290,7 +2292,7 @@ mod tests {
         };
         let lib = lib_rs(&verdict_manifest(), &api, &modules);
         assert!(
-            lib.contains("m.add_function(wrap_pyfunction!(crate::verdict, m)?)?;"),
+            lib.contains("m.add_function(wrap_pyfunction!(crate::verdict_py, m)?)?;"),
             "{lib}"
         );
         assert!(lib.contains("m.add_class::<crate::Hpdet>()?;"), "{lib}");
@@ -2348,7 +2350,7 @@ mod tests {
         );
         assert!(
             lib.contains(
-                "fn verdict(py: Python<'_>, readings: Bound<'_, PyAny>, \
+                "fn verdict_py(py: Python<'_>, readings: Bound<'_, PyAny>, \
                  #[pyo3(from_py_with = crate::pyconv::given)] thresholds: Option<Bound<'_, PyAny>>)"
             ),
             "{lib}"
