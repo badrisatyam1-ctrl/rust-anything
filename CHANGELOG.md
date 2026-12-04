@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `docs/STATUS.md` and its Tamil copy no longer list a CLI front door under Python's `package`
+  cell: `package` lays out npm packages only for the front door of a Node CLI (run as
+  `node node_modules/<package>/<file>`) and refuses any other, such as `python3 tool.py`. The test
+  of that refusal now checks its message (#1472, #1494 by @iyazici00).
+- A missing argument under `--json` names every missing argument in the error's message, as in
+  `the following required arguments were not provided: <REPO>, <UNIT>`, where it stopped at the
+  colon. Other usage errors keep their message (#1459, #1493 by @P-r-e-m-i-u-m).
+- `analyze` maps `laravel/framework` to Laravel Rust (`laravel-rust`, beta), with fit `partial`.
+  Units that import `Illuminate\...` are no longer Blocked with "`laravel/framework` has no Rust
+  equivalent". `analyze --whole-app` on an app whose `composer.json` requires `laravel/framework`
+  asks whether to port to Laravel Rust or to a plain axum app, and recommends Laravel Rust, pinned
+  to an exact 0.x version, with every route recorded first. Slim, Symfony, Laminas, CakePHP and Yii
+  still map to axum with fit `none` (#1486).
 - PHP: `sys_get_temp_dir()`, `getmypid()`, `getmyuid()`, `get_current_user()` and `php_uname()`
   count as reading the environment, as `getcwd()` and `gethostname()` do, so `bridge` keeps a
   function that calls one in PHP and `analyze` lists it under "State outside the arguments" (#1448).

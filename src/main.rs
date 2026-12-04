@@ -1305,7 +1305,7 @@ fn run() -> Result<ExitCode> {
     let command = match Cli::try_parse() {
         Ok(cli) => cli.command,
         Err(e) => {
-            use clap::error::ErrorKind::{DisplayHelp, DisplayVersion};
+            use clap::error::ErrorKind::{DisplayHelp, DisplayVersion, MissingRequiredArgument};
             match e.kind() {
                 // Not errors: print exactly what `Cli::parse()` prints today.
                 DisplayHelp | DisplayVersion => {
@@ -1316,7 +1316,22 @@ fn run() -> Result<ExitCode> {
                     if wants_json() {
                         let rendered = e.to_string();
                         let first_line = rendered.lines().next().unwrap_or_default();
-                        let message = first_line.strip_prefix("error: ").unwrap_or(first_line);
+                        let lead = first_line.strip_prefix("error: ").unwrap_or(first_line);
+                        let message = if matches!(e.kind(), MissingRequiredArgument) {
+                            let names: Vec<&str> = rendered
+                                .lines()
+                                .skip(1)
+                                .map(str::trim)
+                                .take_while(|line| !line.is_empty() && !line.starts_with("Usage:"))
+                                .collect();
+                            if names.is_empty() {
+                                lead.to_string()
+                            } else {
+                                format!("{lead} {}", names.join(", "))
+                            }
+                        } else {
+                            lead.to_string()
+                        };
                         println!(
                             "{}",
                             serde_json::json!({
