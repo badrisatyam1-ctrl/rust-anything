@@ -9,6 +9,10 @@
 - A missing argument under `--json` names every missing argument in the error's message, as in
   `the following required arguments were not provided: <REPO>, <UNIT>`, where it stopped at the
   colon. Other usage errors keep their message (#1459, #1493 by @P-r-e-m-i-u-m).
+- `enable`'s refusal when recorded cases differ names the crate in the command it points at
+  (`` `rust-anything diff <crate>` shows them ``), and `gate`'s fix for a failed `ported` check
+  names the crate's `src/port.rs` and `rust-anything gate <crate>`. Before, both left the crate
+  out, so the command failed when run from the repository root (#1485, #1487 by @badrisatyam1-ctrl).
 - `analyze` maps `laravel/framework` to Laravel Rust (`laravel-rust`, beta), with fit `partial`.
   Units that import `Illuminate\...` are no longer Blocked with "`laravel/framework` has no Rust
   equivalent". `analyze --whole-app` on an app whose `composer.json` requires `laravel/framework`

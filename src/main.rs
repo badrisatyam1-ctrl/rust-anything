@@ -2088,7 +2088,7 @@ fn run() -> Result<ExitCode> {
                             d.passed,
                             d.total,
                             rust_anything::batch_check::failure_summary_suffix(&d.batches),
-                            crate_dir.display()
+                            rust_anything::app::cli_path(&crate_dir)
                         );
                     }
                     rust_anything::enable::guard_cases(
